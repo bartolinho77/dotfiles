@@ -1,22 +1,32 @@
 #!/bin/bash
 
-# Kolory ANSI do Wofi
-RED="\e[31m"
-YELLOW="\e[33m"
-GREEN="\e[32m"
-BLUE="\e[34m"
-RESET="\e[0m"
+# Power menu w Catppuccin Mocha
+CHOICE=$(echo -e \
+"<span foreground='#f38ba8'>⏻  Shutdown</span>\n\
+<span foreground='#f9e2af'>  Reboot</span>\n\
+<span foreground='#89b4fa'>💤 Suspend</span>\n\
+<span foreground='#a6e3a1'>🚪 Logout</span>" \
+| wofi -d -i -l 3 -W 250 -H 250 -x -50 --cache-file=/dev/null --allow-markup -p "Power Menu")
+# wofi options:
+# -i case insensitive search
+# -d - run as dmenu (stdin stdout used)
+# -W width
+# -H height
+# -x xoffset
+# -m --allow-markup
+# -l location on screen
+# -p prompt
 
-# Opcje menu z kolorami i ikonami
-CHOICE=$(echo -e "${RED}⏻ Shutdown${RESET}\n${YELLOW} Reboot${RESET}\n${BLUE}💤 Suspend${RESET}\n${GREEN}🚪 Logout${RESET}" \
-         | wofi -d -p "Power Menu")
+# Jeśli anulowano menu — wyjście
+[ -z "$CHOICE" ] && exit 0
 
-# Usuwamy kody kolorów z wyboru
-CHOICE_CLEAN=$(echo "$CHOICE" | sed 's/\x1b\[[0-9;]*m//g')
+# Czyścimy $CHOICE z pango markup
+CLEAN_CHOICE=$(echo $CHOICE | sed -E 's/((<span[^>]*>\S?\s*)|(<\/span>))//g')
 
-case "$CHOICE_CLEAN" in
-    "⏻ Shutdown") systemctl poweroff ;;
-    " Reboot")   systemctl reboot ;;
-    "💤 Suspend")  systemctl suspend ;;
-    "🚪 Logout")   hyprctl dispatch exit ;;
+# Obsługa wyboru
+case "$CLEAN_CHOICE" in
+    "Shutdown") systemctl poweroff ;;
+    "Reboot")   systemctl reboot ;;
+    "Suspend")  systemctl suspend ;;
+    "Logout")   hyprctl dispatch exit ;;
 esac

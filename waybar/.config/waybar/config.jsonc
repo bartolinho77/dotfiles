@@ -91,13 +91,13 @@
 	
 
 	"custom/power": {
-		"exec": "echo '⏻'",
-		"on-click": "/home/mango/.config/waybar/power-menu.sh",
+		//"exec": "echo '⏻'",
+		"on-click": "~/.config/waybar/power-menu.sh",
 		"tooltip": "Power Menu",
-		"format": "{}",
+		"format": "{icon}   ",
 		"format-icons": ["⏻"],
-		"max-length": 10,
-		"class": "power"
+		//"max-length": 1,
+		//"class": "power"
 	}
 }
 
